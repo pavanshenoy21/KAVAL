@@ -236,8 +236,13 @@ export default function Workspace() {
           Kaval <span className="gloss">incident investigator</span>
         </div>
         <p className="status-line">
-          {health && !health.gemini_configured && <IconWarn />}
+          {health && !health.gemini_configured && (
+            <span className="tone-warn">
+              <IconWarn />
+            </span>
+          )}
           <span className="hide-sm">Replay of recorded incidents · </span>
+          {health?.gemini_configured && <span className="dot dot-ok" aria-hidden="true" />}
           <span>{aiText}</span>
           <span className="hide-sm"> · Changes {health?.apply_mode === "live" ? "need approval" : "simulated"}</span>
         </p>
@@ -406,7 +411,7 @@ export default function Workspace() {
               )}
 
               {cs.error && !loading && (
-                <div className="banner" role="alert">
+                <div className="banner banner-err" role="alert">
                   <IconWarn />
                   <span>Investigation didn&rsquo;t finish: {cs.error} Try again, or turn off the demo switches.</span>
                 </div>
@@ -425,7 +430,7 @@ export default function Workspace() {
               {v && !loading && (
                 <>
                   {v.matched_reason && (
-                    <div className="banner" role="status">
+                    <div className="banner banner-ok" role="status">
                       <IconPass />
                       <span>
                         <b>Alert matched:</b> {v.matched_reason}.
@@ -433,7 +438,7 @@ export default function Workspace() {
                     </div>
                   )}
                   {v.mode === "fallback" && (
-                    <div className="banner" role="status">
+                    <div className="banner banner-warn" role="status">
                       <IconWarn />
                       <span>
                         <b>AI unavailable, so this is the rule-based ranking.</b> {v.fallback_reason}
@@ -442,7 +447,7 @@ export default function Workspace() {
                     </div>
                   )}
                   {!!v.missing.length && (
-                    <div className="banner" role="status">
+                    <div className="banner banner-warn" role="status">
                       <IconWarn />
                       <span>
                         <b>Missing data:</b> {v.missing.map((m) => `${m.source}${m.service ? ` for ${m.service}` : ""} (${m.reason})`).join("; ")}. Tests that needed it are marked
@@ -656,7 +661,7 @@ export default function Workspace() {
                           ) : (
                             <div className="result" role="status">
                               {cs.action.error ? (
-                                <div className="banner">
+                                <div className="banner banner-err">
                                   <IconWarn />
                                   <span>{cs.action.error}</span>
                                 </div>
@@ -764,7 +769,7 @@ function SuspectRow({ h, onOpen, selected }: { h: Hypothesis; onOpen: (id: strin
         </p>
         <ul className="tests">
           {h.tests.map((t, i) => (
-            <li key={i} className="test">
+            <li key={i} className={`test ${t.inconclusive ? "unknown" : t.passed ? "pass" : "fail"}`}>
               {t.inconclusive ? <IconUnknown /> : t.passed ? <IconPass /> : <IconFail />}
               <span>
                 <span className="sr-only">{t.inconclusive ? "Inconclusive: " : t.passed ? "Survived: " : "Failed: "}</span>

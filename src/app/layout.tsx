@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Incident investigator that rules suspects out and cites the telemetry behind every claim.",
 };
 
-export const viewport: Viewport = { themeColor: "#151719", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
